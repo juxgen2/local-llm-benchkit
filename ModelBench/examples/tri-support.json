@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "slug": "tri-support",
+  "version": 1,
+  "kind": "task",
+  "system_prompt": "Réponds uniquement par un des mots facturation, technique ou autre.",
+  "output_format": "text",
+  "pass_threshold": 1,
+  "rules": [
+    {
+      "id": "categorie",
+      "op": "normalized",
+      "pointer": "",
+      "weight": 1,
+      "required": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "01",
+      "input": "Ma facture est en double.",
+      "expected": "facturation"
+    },
+    {
+      "id": "02",
+      "input": "Le chargement du tableau de bord échoue.",
+      "expected": "technique"
+    },
+    {
+      "id": "03",
+      "input": "Où puis-je envoyer une candidature ?",
+      "expected": "autre"
+    }
+  ]
+}

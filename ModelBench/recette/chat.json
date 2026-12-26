@@ -1,0 +1,16 @@
+{
+  "model_instance_id": "fixture/alpha",
+  "output": [
+    {
+      "type": "message",
+      "content": "facturation"
+    }
+  ],
+  "stats": {
+    "input_tokens": 20,
+    "total_output_tokens": 8,
+    "reasoning_output_tokens": 4,
+    "tokens_per_second": 10,
+    "time_to_first_token_seconds": 0.2
+  }
+}

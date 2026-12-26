@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "slug": "myxp",
+  "version": 1,
+  "kind": "task",
+  "system_prompt": "Extrais ville, sport et date. Retourne un objet JSON strict avec ces trois clés. Ville avec majuscule, sport en minuscules, date AAAA-MM-JJ. Utilise null pour toute valeur absente.",
+  "output_format": "json",
+  "pass_threshold": 1,
+  "rules": [
+    {
+      "id": "ville",
+      "op": "exact",
+      "pointer": "/ville",
+      "weight": 1,
+      "required": false
+    },
+    {
+      "id": "sport",
+      "op": "exact",
+      "pointer": "/sport",
+      "weight": 1,
+      "required": false
+    },
+    {
+      "id": "date",
+      "op": "exact",
+      "pointer": "/date",
+      "weight": 1,
+      "required": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "01",
+      "input": "Tennis à Courbevoie le 4 mai 2027.",
+      "expected": {
+        "ville": "Courbevoie",
+        "sport": "tennis",
+        "date": "2027-05-04"
+      }
+    },
+    {
+      "id": "02",
+      "input": "Le 8 mars 2027, tournoi de judo.",
+      "expected": {
+        "ville": null,
+        "sport": "judo",
+        "date": "2027-03-08"
+      }
+    },
+    {
+      "id": "03",
+      "input": "Natation à Nanterre, date à confirmer.",
+      "expected": {
+        "ville": "Nanterre",
+        "sport": "natation",
+        "date": null
+      }
+    }
+  ],
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "ville",
+      "sport",
+      "date"
+    ],
+    "properties": {
+      "ville": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sport": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "date": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}

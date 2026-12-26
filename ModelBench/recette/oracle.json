@@ -1,0 +1,51 @@
+[
+  {
+    "slug": "scores",
+    "case": "01",
+    "response": "{\"precision\": 81, \"rappel\": 79, \"statut\": \"ok\"}",
+    "score": 1,
+    "passed": true
+  },
+  {
+    "slug": "scores",
+    "case": "01",
+    "response": "{\"precision\": 82, \"rappel\": 80, \"statut\": \"ok\"}",
+    "score": 0.6,
+    "passed": false
+  },
+  {
+    "slug": "scores",
+    "case": "01",
+    "response": "{\"precision\": 80, \"rappel\": 80, \"statut\": \"revue\"}",
+    "score": 0.8,
+    "passed": false
+  },
+  {
+    "slug": "scores",
+    "case": "01",
+    "response": "{\"precision\":80}",
+    "score": 0,
+    "passed": false
+  },
+  {
+    "slug": "tri-support",
+    "case": "01",
+    "response": " FACTURATION  ",
+    "score": 1,
+    "passed": true
+  },
+  {
+    "slug": "calcul",
+    "case": "01",
+    "response": "33.34",
+    "score": 0,
+    "passed": false
+  },
+  {
+    "slug": "myxp",
+    "case": "02",
+    "response": "{\"sport\":\"judo\",\"date\":\"2027-03-08\",\"ville\":null}",
+    "score": 1,
+    "passed": true
+  }
+]

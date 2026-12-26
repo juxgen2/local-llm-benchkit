@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "slug": "calcul",
+  "version": 1,
+  "kind": "task",
+  "system_prompt": "Réponds uniquement par un nombre décimal arrondi au centième, point décimal.",
+  "output_format": "number",
+  "pass_threshold": 1,
+  "rules": [
+    {
+      "id": "distance",
+      "op": "abs_tol",
+      "pointer": "",
+      "weight": 1,
+      "required": false,
+      "tolerance": 0.005
+    }
+  ],
+  "cases": [
+    {
+      "id": "01",
+      "input": "100 divisé par 3",
+      "expected": 33.33
+    },
+    {
+      "id": "02",
+      "input": "12,50 multiplié par 4",
+      "expected": 50
+    },
+    {
+      "id": "03",
+      "input": "Racine carrée de 2",
+      "expected": 1.41
+    }
+  ]
+}
