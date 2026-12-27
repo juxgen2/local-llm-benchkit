@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Home · LLM BenchKit{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>LLM BenchKit</h1>
+    <p class="lede">Compare LLM models and machines on reproducible benchmarks.</p>
+  </div>
+  <button type="button" class="button ghost" data-theme-toggle aria-label="Toggle colour theme">Light mode</button>
+</header>
+
+<section class="grid" aria-label="System status">
+  <article class="card">
+    <h2>Database</h2>
+    {% if database_ok %}
+    <p><span class="badge ok">Connected</span></p>
+    {% else %}
+    <p><span class="badge error">Unavailable</span></p>
+    {% endif %}
+    <p class="muted">{{ data_dir }}</p>
+  </article>
+  <article class="card">
+    <h2>Server</h2>
+    <p class="muted">{{ host }}:{{ port }}</p>
+    <p><a class="button" href="/health">Check health</a> <a class="button ghost" href="/docs">API docs</a></p>
+  </article>
+  <article class="card">
+    <h2>Worker</h2>
+    <p><span class="badge neutral">Not started</span></p>
+    <p class="muted">Campaign worker arrives in lot 05.</p>
+  </article>
+</section>
+
+<section class="card empty-state">
+  <h2>No servers configured yet</h2>
+  <p>LLM BenchKit is empty. Follow these steps to run your first benchmark:</p>
+  <ol>
+    <li><a href="/servers">Add an LM Studio server</a> and pick its models.</li>
+    <li>Import an example dataset — lot 02.</li>
+    <li>Launch a campaign and compare results — lots 05 and 06.</li>
+  </ol>
+  <p class="muted">No network calls are made by this home page. Health and API documentation are available now.</p>
+</section>
+{% endblock %}

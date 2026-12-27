@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# LLM BenchKit local runtime data
+/data/
+.DS_Store

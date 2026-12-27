@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>{% block title %}LLM BenchKit{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="/">LLM&nbsp;BenchKit</a>
+      <nav aria-label="Primary">
+        <a class="nav-link{% if request.url.path == '/' %} active{% endif %}" href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Home</a>
+        <a class="nav-link{% if request.url.path == '/servers' %} active{% endif %}" href="/servers" {% if request.url.path == '/servers' %}aria-current="page"{% endif %}>Servers</a>
+      </nav>
+      <p class="sidebar-foot">v{{ app_version }} · local only</p>
+    </aside>
+    <main id="main" class="content" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

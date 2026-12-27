@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Servers · LLM BenchKit{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Servers</h1>
+    <p class="lede">Machines and their LM Studio servers, grouped by hardware.</p>
+  </div>
+</header>
+
+<section class="grid">
+  <form class="card" data-create="machine">
+    <h2>Add a machine</h2>
+    <p><label>Label <input name="label" required></label></p>
+    <p><label>Chip <input name="chip"></label></p>
+    <p><label>RAM (GiB) <input name="ram_gib" type="number" min="1"></label></p>
+    <p><label>OS <input name="os"></label></p>
+    <p><label>Hardware group <input name="resource_group" required placeholder="studio-a"></label></p>
+    <p><button class="button" type="submit">Add machine</button></p>
+    <p class="muted" data-status></p>
+  </form>
+
+  <form class="card" data-create="server">
+    <h2>Add a server</h2>
+    <p><label>Machine
+      <select name="machine_id" required>
+        {% for group in groups %}<option value="{{ group.machine.id }}">{{ group.machine.label }} ({{ group.machine.resource_group }})</option>{% endfor %}
+      </select></label></p>
+    <p><label>Label <input name="label" required></label></p>
+    <p><label>Base URL <input name="base_url" required placeholder="http://127.0.0.1:1234"></label></p>
+    <p><label>Secret reference <input name="secret_ref" placeholder="TESTKEY"></label></p>
+    <p class="muted">Only the reference is stored; values are resolved backend-side.</p>
+    <p><button class="button" type="submit">Add server</button></p>
+    <p class="muted" data-status></p>
+  </form>
+</section>
+
+{% if not groups %}
+<p class="card">No machines yet. Add a machine to get started.</p>
+{% endif %}
+
+{% for group in groups %}
+<section class="card" aria-label="Machine {{ group.machine.label }}">
+  <h2>{{ group.machine.label }}</h2>
+  <p class="muted">{{ group.machine.resource_group }}{% if group.machine.chip %} · {{ group.machine.chip }}{% endif %}{% if group.machine.ram_gib %} · {{ group.machine.ram_gib }} GiB{% endif %}{% if group.machine.os %} · {{ group.machine.os }}{% endif %}{% if group.machine.archived_at %} · Archived{% endif %}</p>
+  {% for server in group.servers %}
+  <article class="server" data-server-id="{{ server.id }}">
+    <h3>{{ server.label }} <span class="muted">{{ server.base_url }}</span></h3>
+    <p>
+      <span class="badge {% if server.health == 'ok' %}ok{% elif server.health in ('unreachable', 'incompatible', 'forbidden_host', 'unresolvable_host') %}error{% else %}neutral{% endif %}">{{ server.health }}</span>
+      {% if not server.enabled %}<span class="badge neutral">Disabled</span>{% endif %}
+      {% if server.last_seen_at %}<span class="muted">Last seen {{ server.last_seen_at }}</span>{% endif %}
+      {% if server.last_error %}<span class="muted">{{ server.last_error }}</span>{% endif %}
+    </p>
+    <p>
+      <button class="button" type="button" data-action="test">Test</button>
+      <button class="button" type="button" data-action="sync">Sync</button>
+      <label class="muted">Filter models <input type="search" data-filter placeholder="alpha"></label>
+      <button class="button" type="button" data-action="save-defaults">Save selection</button>
+    </p>
+    <p class="muted" data-status></p>
+    {% if not server.models %}
+    <p class="muted">No models synced yet — use Sync.</p>
+    {% else %}
+    <table class="models">
+      <thead><tr><th scope="col">Select</th><th scope="col">Model</th><th scope="col">Variant</th><th scope="col">Eligible</th><th scope="col">Available</th><th scope="col">Loaded</th></tr></thead>
+      <tbody>
+      {% for model in server.models %}
+        <tr data-model-row data-model-id="{{ model.id }}" data-search="{{ model.model_key }} {{ model.variant_key }}">
+          <td><input type="checkbox" data-select {% if model.selected_default %}checked{% endif %} {% if not model.eligible %}disabled{% endif %} aria-label="Select {{ model.model_key }}"></td>
+          <td>{{ model.model_key }}</td>
+          <td>{{ model.variant_key }}</td>
+          <td>{% if model.eligible %}Yes{% else %}No{% endif %}</td>
+          <td>{% if model.available %}Yes{% else %}No{% endif %}</td>
+          <td>{{ model.instances | length }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endfor %}
+<script src="/static/js/servers.js" defer></script>
+{% endblock %}
