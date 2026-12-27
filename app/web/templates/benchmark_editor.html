@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Edit benchmark · LLM BenchKit{% endblock %}
+{% block content %}
+<h1>Benchmark editor</h1>
+<p class="lede">References are shown here only: id <code>{{ benchmark.id }}</code>, slug <code>{{ benchmark.slug }}</code>.</p>
+<form id="benchmark-editor" data-benchmark-id="{{ benchmark.id }}">
+  <label>Slug <input type="text" name="slug" value="{{ benchmark.slug }}"></label>
+  <label>System prompt <textarea name="system_prompt">{{ benchmark.system_prompt }}</textarea></label>
+  <label>Output format
+    <select name="output_format">
+      {% for fmt in ["text", "number", "boolean", "json", "scores"] %}
+      <option value="{{ fmt }}" {% if benchmark.output_format == fmt %}selected{% endif %}>{{ fmt }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Pass threshold <input type="number" name="pass_threshold" step="0.01" min="0" max="1" value="{{ benchmark.pass_threshold }}"></label>
+  <label>Dataset version
+    <select name="dataset_version_id">
+      <option value="">— none —</option>
+      {% for version in benchmark.dataset_versions %}
+      <option value="{{ version.id }}" {% if benchmark.dataset_version_id == version.id %}selected{% endif %}>version {{ version.version }} ({{ version.case_count }} cases)</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Rules (JSON)<textarea name="rules" rows="6">{{ benchmark.rules | tojson(indent=2) }}</textarea></label>
+  <label>Output schema (JSON)<textarea name="output_schema" rows="6">{{ (benchmark.output_schema or "") | tojson(indent=2) if benchmark.output_schema else "" }}</textarea></label>
+  <button type="submit">Save draft</button>
+  <button type="button" data-publish>Publish new version</button>
+</form>
+<div id="editor-result" aria-live="polite"></div>
+<section aria-labelledby="published-heading">
+  <h2 id="published-heading">Published versions</h2>
+  {% if benchmark.versions %}
+  <ul>
+    {% for version in benchmark.versions %}
+    <li>Version {{ version.version }} · content hash <code>{{ version.content_hash }}</code> · package hash <code>{{ version.package_hash }}</code> · evaluator {{ version.evaluator_version }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}<p>No published version yet.</p>{% endif %}
+</section>
+<script src="/static/js/datasets.js" defer></script>
+{% endblock %}

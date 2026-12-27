@@ -8,7 +8,17 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select, text
 
 from app.db import get_sessionmaker
-from app.db.models import Instance, Machine, Model, Server
+from app.db.models import (
+    Benchmark,
+    BenchmarkVersion,
+    Dataset,
+    DatasetVersion,
+    Instance,
+    Machine,
+    Model,
+    Server,
+)
+from app.services import datasets as dsvc
 from app.services import inventory as svc
 
 router = APIRouter(tags=["pages"])
@@ -80,4 +90,74 @@ async def servers_page(request: Request) -> HTMLResponse:
             "app_version": settings.app_version,
             "groups": grouped,
         },
+    )
+
+
+@router.get("/datasets", response_class=HTMLResponse)
+async def datasets_page(request: Request) -> HTMLResponse:
+    settings = request.app.state.settings
+    with get_sessionmaker(request.app.state.engine)() as session:
+        datasets = [
+            dsvc.dataset_to_dict(session, d)
+            for d in session.scalars(select(Dataset).order_by(Dataset.created_at, Dataset.id)).all()
+        ]
+        benchmarks = [
+            dsvc.benchmark_to_dict(session, b)
+            for b in session.scalars(
+                select(Benchmark).order_by(Benchmark.created_at, Benchmark.id)
+            ).all()
+        ]
+    return templates.TemplateResponse(
+        request,
+        "datasets.html",
+        {
+            "app_name": settings.app_name,
+            "app_version": settings.app_version,
+            "datasets": datasets,
+            "benchmarks": benchmarks,
+        },
+    )
+
+
+@router.get("/datasets/{dataset_id}", response_class=HTMLResponse)
+async def dataset_editor(request: Request, dataset_id: str) -> HTMLResponse:
+    settings = request.app.state.settings
+    with get_sessionmaker(request.app.state.engine)() as session:
+        dataset = dsvc.get_dataset(session, dataset_id)
+        versions = session.scalars(
+            select(DatasetVersion)
+            .where(DatasetVersion.dataset_id == dataset.id)
+            .order_by(DatasetVersion.version)
+        ).all()
+        data = dsvc.dataset_to_dict(session, dataset)
+        data["versions"] = [dsvc.dataset_version_to_dict(v) for v in versions]
+    return templates.TemplateResponse(
+        request,
+        "dataset_editor.html",
+        {"app_name": settings.app_name, "app_version": settings.app_version, "dataset": data},
+    )
+
+
+@router.get("/benchmarks/{benchmark_id}", response_class=HTMLResponse)
+async def benchmark_editor(request: Request, benchmark_id: str) -> HTMLResponse:
+    settings = request.app.state.settings
+    with get_sessionmaker(request.app.state.engine)() as session:
+        benchmark = dsvc.get_benchmark(session, benchmark_id)
+        versions = session.scalars(
+            select(BenchmarkVersion)
+            .where(BenchmarkVersion.benchmark_id == benchmark.id)
+            .order_by(BenchmarkVersion.version)
+        ).all()
+        dataset_versions = session.scalars(
+            select(DatasetVersion).order_by(DatasetVersion.version, DatasetVersion.id)
+        ).all()
+        data = dsvc.benchmark_to_dict(session, benchmark)
+        data["versions"] = [dsvc.benchmark_version_to_dict(v) for v in versions]
+        data["dataset_versions"] = [
+            {"id": v.id, "version": v.version, "case_count": v.case_count} for v in dataset_versions
+        ]
+    return templates.TemplateResponse(
+        request,
+        "benchmark_editor.html",
+        {"app_name": settings.app_name, "app_version": settings.app_version, "benchmark": data},
     )

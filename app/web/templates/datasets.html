@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Datasets · LLM BenchKit{% endblock %}
+{% block content %}
+<h1>Datasets and benchmarks</h1>
+<p>Import a package (JSON, JSONL or CSV). JSONL and CSV need the common properties below; the file supplies the cases only.</p>
+
+<section aria-labelledby="import-heading">
+  <h2 id="import-heading">Import a package</h2>
+  <form id="import-form">
+    <label>Package file <input type="file" name="file" id="import-file" required></label>
+    <fieldset>
+      <legend>Common properties (JSONL / CSV only)</legend>
+      <label>Slug <input type="text" name="slug" id="import-slug" placeholder="addition"></label>
+      <label>Version <input type="number" name="version" id="import-version" min="1" value="1"></label>
+      <label>System prompt <textarea name="system_prompt" id="import-system-prompt"></textarea></label>
+      <label>Output format
+        <select name="output_format" id="import-output-format">
+          <option>text</option><option>number</option><option>boolean</option>
+          <option>json</option><option>scores</option>
+        </select>
+      </label>
+      <label>Pass threshold <input type="number" name="pass_threshold" id="import-pass-threshold" step="0.01" min="0" max="1" value="1"></label>
+      <label>Rules (JSON) <textarea name="rules" id="import-rules"></textarea></label>
+      <label>Output schema (JSON, for json/scores) <textarea name="output_schema" id="import-output-schema"></textarea></label>
+    </fieldset>
+    <button type="button" id="import-preview">Preview</button>
+    <button type="submit" id="import-submit" disabled>Import</button>
+  </form>
+  <div id="import-result" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="datasets-heading">
+  <h2 id="datasets-heading">Datasets</h2>
+  {% if datasets %}
+  <ul>
+    {% for dataset in datasets %}
+    <li><a href="/datasets/{{ dataset.id }}">{{ dataset.slug }}</a>
+      — {{ dataset.draft_case_count }} draft cases
+      {% if dataset.latest_version %}· latest published version {{ dataset.latest_version }}{% else %}· not published yet{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p>No datasets yet.</p>{% endif %}
+</section>
+
+<section aria-labelledby="benchmarks-heading">
+  <h2 id="benchmarks-heading">Benchmarks</h2>
+  {% if benchmarks %}
+  <ul>
+    {% for benchmark in benchmarks %}
+    <li><a href="/benchmarks/{{ benchmark.id }}">{{ benchmark.slug }}</a>
+      — {{ benchmark.output_format }}
+      {% if benchmark.latest_version %}· latest published version {{ benchmark.latest_version }}{% else %}· not published yet{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p>No benchmarks yet.</p>{% endif %}
+</section>
+<script src="/static/js/datasets.js" defer></script>
+{% endblock %}

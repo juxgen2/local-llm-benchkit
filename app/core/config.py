@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     database_url: str | None = None
     allow_non_local: bool = False
     allow_private_networks: bool = False
+    # Package import limits (spec 5.1): 10 MiB and 10_000 cases by default.
+    max_package_bytes: int = Field(default=10 * 1024 * 1024, ge=1)
+    max_cases: int = Field(default=10_000, ge=1)
 
     @model_validator(mode="after")
     def _validate_local_binding_and_resolve_url(self) -> "Settings":

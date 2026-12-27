@@ -9,7 +9,7 @@ Validated on real hardware.
 |---|---|---|---|
 | 00 | Executable scaffold | Validated offline | `make test`: 13 passed; `make lint` clean; cold-start smoke: `/health` 200, home 200 (see journal) |
 | 01 | LM Studio inventory | Validated offline | `make test`: 57 passed (13 lot 00 + 44 lot 01); `make lint` clean; fresh migrate to `0002`, `/servers` 200 (see journal) |
-| 02 | Datasets and versions | To do | — |
+| 02 | Datasets and versions | Validated offline | `make test`: 93 passed (57 lots 00/01 + 36 lot 02); `make lint` clean; cold start to `0003`, `/health` and `/datasets` 200, import of `calcul` 201 (see journal) |
 | 03 | Deterministic scoring | To do | — |
 | 04 | Instrumented inference | To do | — |
 | 05 | Durable campaigns | To do | — |
@@ -151,3 +151,66 @@ Remaining / not verified:
   implemented (manual Test/Sync only).
 
 Next action: lot 02 — Datasets and versions (`missions/02.md`).
+
+### Lot 02 — Datasets and versions (2026-12-27)
+
+Changes:
+
+- `app/benchmarks/`: pure package contract for file format 1 (spec 5.1).
+  Strict JSON parsing (duplicate keys, non-finite constants rejected),
+  validation of slug/version/kind, rules (unique ids, positive weights,
+  RFC 6901 pointers resolved against every `expected`, absent ≠ `null`),
+  `pass_threshold`, output formats and full JSON Schema Draft 2020-12
+  validation via the new locked `jsonschema` dependency — remote
+  `$ref`/`$id` are rejected before any validator is built, so no remote
+  resolution can ever be attempted. Canonical SHA-256 hashes keep the
+  *content* hash (cases, resp. benchmark spec + dataset content) apart
+  from the *package* hash, so a no-change publication is detected even
+  under a new version number. Parsers: JSON, JSONL with native `expected`
+  values, CSV with `expected_json` cells; the assistant supplies common
+  properties for JSONL/CSV.
+- Persistence: migration `0003_datasets` — `datasets` and `benchmarks`
+  drafts, immutable `dataset_versions`/`benchmark_versions`, ordered
+  `cases`; uniqueness on `(entity, version)` and `(entity, content_hash)`.
+  Settings `LLMBENCHKIT_MAX_PACKAGE_BYTES` (10 MiB) and
+  `LLMBENCHKIT_MAX_CASES` (10 000); multipart uploads are size-checked
+  during form parsing and read in chunks, JSON bodies by Content-Length.
+- API (`app/api/datasets.py`): datasets/benchmarks drafts
+  (GET/POST/PATCH), `POST .../versions` (validate and publish), and
+  `POST /api/packages/validate` (no persistence), `/packages/import`
+  (single transaction, never overwrites an existing draft, idempotent
+  re-import of identical content, 409 on conflicting content or
+  no-change under a new version), `GET /api/packages/{version_id}` export.
+- Web: `/datasets` catalogue and import with preview, plus dataset and
+  benchmark editors showing references/hashes only in the editor; home
+  roadmap now links to `/datasets`. New locked dependency
+  `python-multipart` for form parsing.
+
+Verification (real results):
+
+- `make test` → **93 passed** (17 unit package validation/parsing,
+  17 integration API, 2 integration pages; 57 from lots 00/01 kept).
+- `make lint` → Ruff check and format check clean.
+- Cold start: fresh `alembic upgrade head` → `0002 -> 0003`; uvicorn
+  (port 8766 — 8765 was already bound by an unrelated pre-existing
+  process) → `GET /health` 200, `GET /datasets` 200, import of
+  `examples/calcul.json` → 201.
+- Recipe checks covered by tests: the four reference packages import
+  and yield 12 cases; export/re-import round-trip is idempotent;
+  duplicate case id, invalid line, remote schema, size and case limits,
+  409 version conflicts, immutability of published versions, draft
+  preservation on import, concurrent identical imports (one 201, one
+  200, single row) and concurrent same-content publications (one 201,
+  one 409). All destructive tests use temporary databases/directories.
+
+Remaining / not verified:
+
+- JSONL/CSV imports accept only the common properties supplied by the
+  assistant; rules are not derived from expected values.
+- Draft creation validates cases but benchmark drafts are only fully
+  validated at publication.
+- No Playwright browser journey yet (deferred to lot 06).
+- The scoring engine (lot 03) is not implemented; `evaluator_version`
+  is frozen at `"1"` on published benchmark versions only.
+
+Next action: lot 03 — Deterministic scoring (`missions/03.md`).

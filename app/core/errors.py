@@ -28,6 +28,7 @@ class ApiError(Exception):
         *,
         field: str | None = None,
         retryable: bool = False,
+        errors: list[dict[str, Any]] | None = None,
     ) -> None:
         super().__init__(message)
         self.status_code = status_code
@@ -35,6 +36,7 @@ class ApiError(Exception):
         self.message = message
         self.field = field
         self.retryable = retryable
+        self.errors = errors
 
 
 def _envelope(
@@ -48,6 +50,8 @@ def _envelope(
     }
     if extra.get("field"):
         payload["field"] = extra["field"]
+    if extra.get("errors"):
+        payload["errors"] = extra["errors"]
     return JSONResponse(status_code=status_code, content={"error": payload})
 
 
@@ -59,6 +63,7 @@ def api_error_handler(request: Request, exc: ApiError) -> JSONResponse:
         exc.message,
         field=exc.field,
         retryable=exc.retryable,
+        errors=exc.errors,
     )
 
 

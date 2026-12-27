@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Edit dataset · LLM BenchKit{% endblock %}
+{% block content %}
+<h1>Dataset editor</h1>
+<p class="lede">References are shown here only: id <code>{{ dataset.id }}</code>, slug <code>{{ dataset.slug }}</code>.</p>
+<form id="dataset-editor" data-dataset-id="{{ dataset.id }}">
+  <label>Slug <input type="text" name="slug" value="{{ dataset.slug }}"></label>
+  <label>Description <input type="text" name="description" value="{{ dataset.description or '' }}"></label>
+  <label>Draft cases (JSON array of {id, input, expected})<textarea name="cases" rows="12">{{ dataset.draft_cases | tojson(indent=2) }}</textarea></label>
+  <button type="submit">Save draft</button>
+  <button type="button" data-publish>Publish new version</button>
+</form>
+<div id="editor-result" aria-live="polite"></div>
+<section aria-labelledby="published-heading">
+  <h2 id="published-heading">Published versions</h2>
+  {% if dataset.versions %}
+  <ul>
+    {% for version in dataset.versions %}
+    <li>Version {{ version.version }} · content hash <code>{{ version.content_hash }}</code> · {{ version.case_count }} cases</li>
+    {% endfor %}
+  </ul>
+  {% else %}<p>No published version yet.</p>{% endif %}
+</section>
+<script src="/static/js/datasets.js" defer></script>
+{% endblock %}
